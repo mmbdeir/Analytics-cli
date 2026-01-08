@@ -8,10 +8,19 @@ import fs from "fs";
 
 async function main() {
   const [command, ...args] = process.argv.slice(2);
+  const appData =
+    process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming");
+  const dir = path.join(appData, "analytics-cli");
+  const configFile = path.join(dir, "config.json");
+
+  let token = null;
+  if (fs.existsSync(configFile))
+    token = JSON.parse(fs.readFileSync(configFile)).token;
+
   if (command === "create-user")
     fetch(
       `https://analytics-backend-2h8r.onrender.com/createUser/${args[0]}/${args[1]}`,
-      { method: "POST" }
+      { method: "POST", headers: { Authorization: `Bearer ${token}` } }
     )
       .then(async (res) => {
         const data = await res.json();
@@ -23,20 +32,21 @@ async function main() {
         console.log(`${err.message}`);
       });
   else if (command === "create-website")
-    fetch(
-      `https://analytics-backend-2h8r.onrender.com/createWebsite/${args[0]}`,
-      { method: "POST" }
-    )
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(`Error: ${data.error}`);
-        }
-        login();
-      })
-      .catch((err) => {
-        console.log(`${err.message}`);
-      });
+    if (token) {
+      fetch(
+        `https://analytics-backend-2h8r.onrender.com/createWebsite/${args[0]}`,
+        { method: "POST", headers: { Authorization: `Bearer ${token}` } }
+      )
+        .then(async (res) => {
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(`Error: ${data.error}`);
+          }
+        })
+        .catch((err) => {
+          console.log(`Error: ${err.message}`);
+        });
+    } else console.log("Please log into an account first.");
   // Test to see if It works if I put wrong argument count
   else if (command === "login")
     fetch(
@@ -61,8 +71,6 @@ async function main() {
 main();
 
 function login(data) {
-  console.log("Token: ", data.token);
-  console.log("Valid credentials.");
   const appData =
     process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming");
   const dir = path.join(appData, "analytics-cli");

@@ -42,6 +42,18 @@ async function main() {
           if (!res.ok) {
             throw new Error(`Error: ${data.error}`);
           }
+          console.log(
+            `Copy this into the header your main html page: 
+            <script defer type="module">
+              (function(){
+                fetch("codeurl", {
+                  method: POST,
+                  siteID: ${data.id},
+                  url: www.domain.com
+                })
+              })
+            </script>`
+          );
         })
         .catch((err) => {
           console.log(`Error: ${err.message}`);

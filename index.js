@@ -40,7 +40,7 @@ async function main() {
         .then(async (res) => {
           const data = await res.json();
           if (!res.ok) {
-            throw new Error(`Error: ${data.error}`);
+            throw new Error(data.error);
           }
           console.log(
             `Copy this into the header your main html page: 
@@ -48,7 +48,7 @@ async function main() {
               (function(){
                 fetch("codeurl", {
                   method: POST,
-                  siteID: ${data.id},
+                  siteID: "${data.id}",
                   url: www.domain.com
                 })
               })

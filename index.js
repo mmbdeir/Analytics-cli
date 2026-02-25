@@ -27,8 +27,9 @@ async function main() {
         if (!res.ok) {
           throw new Error(`Error: ${data.error}`);
         }
+        return data;
       })
-      .then((data) => login(data))
+      .then(() => login())
       .catch((err) => {
         console.log(`${err.message}`);
       });
@@ -56,7 +57,12 @@ async function main() {
         });
     } else console.log("Please log into an account first.");
   // Test to see if It works if I put wrong argument count
-  else if (command === "login")
+  else if (command === "login") login();
+  else {
+    console.log("Type it correctly next time or function doesn't exist.");
+  }
+
+  function login() {
     fetch(
       `https://analytics-backend-2h8r.onrender.com/login/${args[0]}/${args[1]}`,
       { method: "POST" },
@@ -66,23 +72,20 @@ async function main() {
         if (!res.ok) {
           throw new Error(data.error);
         }
-        login(data);
+        const appData =
+          process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming");
+        const dir = path.join(appData, "analytics-cli");
+        fs.mkdirSync(dir, { recursive: true });
+        const configFile = path.join(dir, "config.json");
+        fs.writeFileSync(
+          configFile,
+          JSON.stringify({ token: data.token }, null, 2),
+        );
       })
       .catch((err) => {
         console.log(`Error: ${err.message}`);
       });
-  else {
-    console.log("Type it correctly next time or function doesn't exist.");
   }
 }
 
 main();
-
-function login(data) {
-  const appData =
-    process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming");
-  const dir = path.join(appData, "analytics-cli");
-  fs.mkdirSync(dir, { recursive: true });
-  const configFile = path.join(dir, "config.json");
-  fs.writeFileSync(configFile, JSON.stringify({ token: data.token }, null, 2));
-}

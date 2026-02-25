@@ -20,7 +20,7 @@ async function main() {
   if (command === "create-user")
     fetch(
       `https://analytics-backend-2h8r.onrender.com/createUser/${args[0]}/${args[1]}`,
-      { method: "POST", headers: { Authorization: `Bearer ${token}` } }
+      { method: "POST", headers: { Authorization: `Bearer ${token}` } },
     )
       .then(async (res) => {
         const data = await res.json();
@@ -28,6 +28,7 @@ async function main() {
           throw new Error(`Error: ${data.error}`);
         }
       })
+      .then((data) => login(data))
       .catch((err) => {
         console.log(`${err.message}`);
       });
@@ -35,7 +36,7 @@ async function main() {
     if (token) {
       fetch(
         `https://analytics-backend-2h8r.onrender.com/createWebsite/${args[0]}`,
-        { method: "POST", headers: { Authorization: `Bearer ${token}` } }
+        { method: "POST", headers: { Authorization: `Bearer ${token}` } },
       )
         .then(async (res) => {
           const data = await res.json();
@@ -43,16 +44,11 @@ async function main() {
             throw new Error(data.error);
           }
           console.log(
-            `Copy this into the header your main html page: 
-            <script defer type="module">
-              (function(){
-                fetch("codeurl", {
-                  method: POST,
-                  siteID: "${data.id}",
-                  url: www.domain.com
-                })
-              })
-            </script>`
+            `Copy this into the header your main html page:
+            <script
+              src="https://website-analytics-tracker.onrender.com/bundle.js"
+              data-site-id="${data.id}"
+            ></script>`,
           );
         })
         .catch((err) => {
@@ -63,7 +59,7 @@ async function main() {
   else if (command === "login")
     fetch(
       `https://analytics-backend-2h8r.onrender.com/login/${args[0]}/${args[1]}`,
-      { method: "POST" }
+      { method: "POST" },
     )
       .then(async (res) => {
         const data = await res.json();
